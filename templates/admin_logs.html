@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card wide">
+  <h3>Activity Logs</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Entity</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in logs %}
+        <tr>
+          <td>{{ item.created_at[:19].replace("T", " ") }}</td>
+          <td>{{ item.actor_name or "System" }}{% if item.actor_role %} · {{ item.actor_role }}{% endif %}</td>
+          <td>{{ item.action }}</td>
+          <td>{{ item.entity_type }} #{{ item.entity_id or "-" }}</td>
+          <td><pre class="pre-wrap small-pre">{{ item.details_json }}</pre></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted-copy">No logs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

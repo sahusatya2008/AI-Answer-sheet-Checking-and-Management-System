@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card wide">
+  <h3>{% if user.role == "teacher" %}Assigned Exams{% else %}Exam Operations{% endif %}</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Exam</th>
+          <th>Subject</th>
+          <th>Classes</th>
+          <th>Uploaded Sheets</th>
+          <th>Released</th>
+          <th>Controls</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exam in exams_list %}
+        <tr>
+          <td>{{ exam.title }}</td>
+          <td>{{ exam.subject }}</td>
+          <td>{{ exam.class_count }}</td>
+          <td>{{ exam.attempt_count }}</td>
+          <td>{{ exam.released_count if exam.released_count is defined else "-" }}</td>
+          <td>
+            <a class="ghost-link" href="/teacher/exams/{{ exam.id }}">Open Workspace</a>
+            {% if user.role == "admin" %}
+            <a class="ghost-link" href="/admin/exams/{{ exam.id }}">Admin Manage</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted-copy">No exams available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+

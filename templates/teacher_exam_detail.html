@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card wide">
+    <h3>{{ detail.exam.title }}</h3>
+    <p class="muted-copy">{{ detail.exam.subject }} · {{ detail.exam.status }}</p>
+    <p>{{ detail.exam.description }}</p>
+    <p><strong>Checking Rules:</strong> {{ detail.exam.rules_text or "No extra rules added." }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Question Paper Sets</h3>
+    <div class="list compact-list">
+      {% for exam_set in detail.sets %}
+      <div class="list-item plain">
+        <div>
+          <strong>Set {{ exam_set.set_code }}</strong>
+          <p>{{ exam_set.question_paper_name }}</p>
+        </div>
+        {% if exam_set.question_paper_path %}
+        <a class="ghost-link" href="/files/exam-sets/{{ exam_set.id }}/question-paper">View PDF</a>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="muted-copy">No question paper uploaded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Assigned Classes</h3>
+    <div class="list compact-list">
+      {% for classroom in detail.classes %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ classroom.name }} {{ classroom.section }}</strong>
+          <p>{{ classroom.student_count }} students</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted-copy">No classes linked yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card wide">
+    <h3>Student Roster</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Student</th>
+            <th>Roll Number</th>
+            <th>Sheet Status</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in detail.roster %}
+          <tr>
+            <td>{{ item.class_name }} {{ item.class_section }}</td>
+            <td>{{ item.student_name }}</td>
+            <td>{{ item.roll_number or "-" }}</td>
+            <td><span class="chip">{{ item.attempt_status|replace("_", " ")|title }}</span></td>
+            <td>
+              {% if item.latest_attempt_id %}
+              <a class="ghost-link" href="/attempts/{{ item.latest_attempt_id }}">Open Evaluation</a>
+              {% else %}
+              <span class="muted-copy">Waiting for admin upload</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted-copy">No students available for this exam yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

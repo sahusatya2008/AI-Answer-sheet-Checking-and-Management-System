@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card">
+    <h3>Create Class</h3>
+    <form method="post" action="/admin/classes/create" class="form-grid">
+      <label>Name<input type="text" name="name" required /></label>
+      <label>Section<input type="text" name="section" /></label>
+      <label>Homeroom Teacher
+        <select name="homeroom_teacher_id">
+          <option value="">None</option>
+          {% for teacher in teachers %}
+          <option value="{{ teacher.id }}">{{ teacher.name }}{% if teacher.subject %} · {{ teacher.subject }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Description<textarea name="description" rows="4"></textarea></label>
+      <button type="submit">Create Class</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>Classes</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Homeroom</th>
+            <th>Students</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in classes_list %}
+          <tr>
+            <td>{{ item.name }} {{ item.section }}</td>
+            <td>{{ item.homeroom_teacher_name or "-" }}</td>
+            <td>{{ item.student_count }}</td>
+            <td><a class="ghost-link" href="/admin/classes/{{ item.id }}">View Details</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="muted-copy">No classes created yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card">
+    <h3>Create {{ role_type|title }}</h3>
+    <form method="post" action="/admin/{{ role_type }}s/create" class="form-grid">
+      <label>Name<input type="text" name="name" required /></label>
+      <label>Email<input type="email" name="email" required /></label>
+      <label>Password<input type="text" name="password" required /></label>
+      {% if role_type == "student" %}
+      <label>Roll Number<input type="text" name="roll_number" /></label>
+      {% else %}
+      <label>Subject<input type="text" name="subject" required /></label>
+      {% endif %}
+      <label>Phone<input type="text" name="phone" /></label>
+      <label>Profile Notes<textarea name="profile_notes" rows="4"></textarea></label>
+      <button type="submit">Create {{ role_type|title }}</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>{{ role_type|title }} Directory</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            {% if role_type == "student" %}
+            <th>Roll Number</th>
+            {% else %}
+            <th>Subject</th>
+            {% endif %}
+            <th>Status</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in users_list %}
+          <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.email }}</td>
+            {% if role_type == "student" %}
+            <td>{{ item.roll_number or "-" }}</td>
+            {% else %}
+            <td>{{ item.subject or "-" }}</td>
+            {% endif %}
+            <td><span class="chip">{{ item.status }}</span></td>
+            <td><a class="ghost-link" href="/admin/{{ role_type }}s/{{ item.id }}">View Details</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted-copy">No records found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

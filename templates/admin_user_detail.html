@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card">
+    <h3>{{ role_type|title }} Profile</h3>
+    <form method="post" action="/admin/{{ role_type }}s/{{ profile.user.id }}/update" class="form-grid">
+      <label>Name<input type="text" name="name" value="{{ profile.user.name }}" required /></label>
+      <label>Email<input type="email" name="email" value="{{ profile.user.email }}" required /></label>
+      {% if role_type == "student" %}
+      <label>Roll Number<input type="text" name="roll_number" value="{{ profile.user.roll_number }}" /></label>
+      {% else %}
+      <label>Subject<input type="text" name="subject" value="{{ profile.user.subject }}" /></label>
+      {% endif %}
+      <label>Phone<input type="text" name="phone" value="{{ profile.user.phone }}" /></label>
+      <label>Status
+        <select name="status_value">
+          <option value="active" {% if profile.user.status == "active" %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if profile.user.status == "inactive" %}selected{% endif %}>Inactive</option>
+        </select>
+      </label>
+      <label>Reset Password<input type="text" name="password" placeholder="Leave blank to keep current password" /></label>
+      <label>Profile Notes<textarea name="profile_notes" rows="4">{{ profile.user.profile_notes }}</textarea></label>
+      <button type="submit">Save Changes</button>
+    </form>
+  </div>
+
+  {% if role_type == "student" %}
+  <div class="card">
+    <h3>Enrolled Classes</h3>
+    <div class="list compact-list">
+      {% for item in profile.classes %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ item.name }} {{ item.section }}</strong>
+          <p>{{ item.description }}</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted-copy">Student is not enrolled in any class yet.</p>
+      {% endfor %}
+    </div>
+
+    <h4>Add To Class</h4>
+    <form method="post" action="/admin/classes/{{ available_classes[0].id if available_classes else 0 }}/students/add" class="form-grid compact">
+      <label>Class
+        <select name="class_id" onchange="this.form.action='/admin/classes/' + this.value + '/students/add'">
+          {% for item in available_classes %}
+          <option value="{{ item.id }}">{{ item.name }} {{ item.section }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <input type="hidden" name="student_id" value="{{ profile.user.id }}" />
+      <button type="submit" {% if not available_classes %}disabled{% endif %}>Add To Selected Class</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>Exam Attempts</h3>
+    <div class="list">
+      {% for item in profile.attempts %}
+      <a href="/attempts/{{ item.id }}" class="list-item">
+        <div>
+          <strong>{{ item.exam_title }}</strong>
+          <p>{{ item.class_name }} {{ item.class_section }} · {{ item.answer_sheet_name }}</p>
+        </div>
+        <div class="align-right">
+          <span class="chip">{{ item.status }}</span>
+          <p>{{ item.total_score }}/{{ item.max_score }}</p>
+        </div>
+      </a>
+      {% else %}
+      <p class="muted-copy">No uploaded answer sheets yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card">
+    <h3>Linked Classes</h3>
+    <div class="list compact-list">
+      {% for item in profile.classes %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ item.name }} {{ item.section }}</strong>
+          <p>{{ item.description }}</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted-copy">No linked classes yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card wide">
+    <h3>Assigned Exams</h3>
+    <div class="list">
+      {% for item in profile.exams %}
+      <a href="/teacher/exams/{{ item.id }}" class="list-item">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <p>{{ item.subject }} · {{ item.status }}</p>
+        </div>
+        <div class="align-right">
+          <p>{{ item.class_count }} classes</p>
+          <p>{{ item.attempt_count }} sheets</p>
+        </div>
+      </a>
+      {% else %}
+      <p class="muted-copy">No exams assigned to this teacher yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+

@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card">
+    <h3>Attempted Exams</h3>
+    <div class="list">
+      {% for item in attempted_exams %}
+      <a class="list-item" href="/student/exams/{{ item.exam_id }}">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <p>{{ item.subject }} · {{ item.class_name }} {{ item.class_section }}</p>
+        </div>
+        <div class="align-right">
+          <span class="chip">{{ item.attempt_status|replace("_", " ")|title }}</span>
+          {% if item.attempt %}
+          <p>{{ item.attempt.total_score }}/{{ item.attempt.max_score }}</p>
+          {% endif %}
+        </div>
+      </a>
+      {% else %}
+      <p class="muted-copy">No attempted exams yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Not Attempted</h3>
+    <div class="list">
+      {% for item in not_attempted_exams %}
+      <a class="list-item" href="/student/exams/{{ item.exam_id }}">
+        <div>
+          <strong>{{ item.title }}</strong>
+          <p>{{ item.subject }} · {{ item.class_name }} {{ item.class_section }}</p>
+        </div>
+        <div class="align-right">
+          <span class="chip muted">Not Attempted</span>
+        </div>
+      </a>
+      {% else %}
+      <p class="muted-copy">Every assigned exam has an uploaded answer sheet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

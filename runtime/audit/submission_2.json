@@ -1,0 +1,48 @@
+{
+  "submission_id": 2,
+  "original_answer": "i don't know",
+  "extracted_text": "i don't know",
+  "evaluation": {
+    "score": 1.85,
+    "max_score": 10.0,
+    "confidence": 0.5573,
+    "needs_human_review": true,
+    "arbitration_used": false,
+    "summary": "Answer evaluated using semantic similarity, concept coverage, clarity, and logical structure.",
+    "breakdown": {
+      "correctness": 0.11,
+      "completeness": 0.0,
+      "clarity": 1.5,
+      "logical_structure": 0.0,
+      "step_breakdown": []
+    },
+    "rationales": [
+      "Semantic alignment reached 0.03.",
+      "Concept coverage reached 0.00.",
+      "A secondary scorer cross-checked the rubric for consistency.",
+      "Important concepts were missing: water, cycle, describes, evaporation"
+    ]
+  },
+  "feedback": {
+    "mistakes": [
+      "Missing concepts: water, cycle, describes, evaporation",
+      "The answer would score better with explicit step ordering or paragraph structure."
+    ],
+    "correct_method": "The water cycle describes evaporation, condensation, precipitation, and collection. Evaporation is essential because it moves water from the earth's surface into the atmosphere and starts the cycle.",
+    "improvement_suggestions": [
+      "State the central concept first, then support it with evidence or steps.",
+      "Use one line per reasoning step so the marking engine can verify progress transparently.",
+      "This response has been flagged for human review because confidence is low."
+    ],
+    "positive_notes": [
+      "You have a workable foundation to build on."
+    ]
+  },
+  "plagiarism": {
+    "peer_similarity_max": 0.0311,
+    "copied_from_model_answer": false,
+    "risk_level": "low",
+    "matched_samples": []
+  },
+  "confidence": 0.5573
+}

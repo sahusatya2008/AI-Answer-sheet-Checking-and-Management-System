@@ -1,0 +1,51 @@
+{
+  "submission_id": 2001,
+  "original_answer": "The water cycle includes evaporation, condensation, precipitation, and collection. Evaporation matters because it turns surface water into vapor, moves it into the atmosphere, and begins the rest of the cycle.",
+  "extracted_text": "The water cycle includes evaporation, condensation, precipitation, and collection. Evaporation matters because it turns surface water into vapor, moves it into the atmosphere, and begins the rest of the cycle.",
+  "evaluation": {
+    "score": 6.45,
+    "max_score": 10.0,
+    "confidence": 0.8202,
+    "needs_human_review": false,
+    "arbitration_used": false,
+    "summary": "Answer evaluated using question-aware semantic similarity, concept coverage, relevance to the prompt, clarity, and logical structure.",
+    "breakdown": {
+      "correctness": 2.38,
+      "completeness": 1.61,
+      "clarity": 1.23,
+      "logical_structure": 1.25,
+      "step_breakdown": []
+    },
+    "rationales": [
+      "Semantic alignment reached 0.50.",
+      "Concept coverage reached 0.53.",
+      "Question relevance reached 0.94.",
+      "Response format matched the question intent at 0.56.",
+      "A secondary scorer cross-checked the rubric for consistency.",
+      "Important concepts were missing: describes, essential, earth, atmosphere"
+    ]
+  },
+  "feedback": {
+    "mistakes": [
+      "Missing concepts: describes, essential, earth, atmosphere"
+    ],
+    "correct_method": "The water cycle describes evaporation, condensation, precipitation, and collection. Evaporation is essential because it moves water from the earth's surface into the atmosphere and starts the cycle.",
+    "improvement_suggestions": [
+      "State the central concept first, then support it with evidence or steps.",
+      "Use one line per reasoning step so the marking engine can verify progress transparently.",
+      "Use cause-and-effect language such as because, therefore, or hence to show why the answer is correct.",
+      "Add the missing core points before expanding into extra detail."
+    ],
+    "positive_notes": [
+      "The response stays focused on the exact question.",
+      "The logical order is strong and easy to follow."
+    ]
+  },
+  "plagiarism": {
+    "peer_similarity_max": 0.7172,
+    "copied_from_model_answer": false,
+    "risk_level": "low",
+    "matched_samples": []
+  },
+  "confidence": 0.8202
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title or "AI Answer Sheet Checker" }}</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  {% if user %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <p class="eyebrow">SNSAI Evaluation</p>
+        <h1 class="brand-title">Answer Sheet Checker</h1>
+        <p class="muted-copy">AI-powered exam operations with human-review controls.</p>
+      </div>
+      <nav class="nav-list">
+        {% for item in nav_items %}
+        <a href="{{ item.href }}" class="nav-link {% if active_page == item.key %}active{% endif %}">{{ item.label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-footer">
+        <span class="chip">{{ user.role|upper }}</span>
+        <span class="chip muted">{{ user.name }}</span>
+        <a href="/logout" class="ghost-link wide-link">Logout</a>
+      </div>
+    </aside>
+    <main class="content-shell">
+      <header class="content-header">
+        <div>
+          <p class="eyebrow">Operations Console</p>
+          <h2>{{ title }}</h2>
+        </div>
+      </header>
+      {% if error %}
+      <div class="banner danger">{{ error }}</div>
+      {% endif %}
+      {% if notice %}
+      <div class="banner success">{{ notice }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  <main class="public-shell">
+    {% if error %}
+    <div class="banner danger">{{ error }}</div>
+    {% endif %}
+    {% if notice %}
+    <div class="banner success">{{ notice }}</div>
+    {% endif %}
+    {% block public_content %}{% endblock %}
+  </main>
+  {% endif %}
+</body>
+</html>
+

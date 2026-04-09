@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card wide">
+    <h3>{{ exam.title }}</h3>
+    <p class="muted-copy">{{ exam.subject }} · {{ exam.status }}</p>
+    <p>{{ exam.description }}</p>
+    <p><strong>Checking Rules:</strong> {{ exam.rules_text or "No extra rules shared." }}</p>
+  </div>
+
+  <div class="card">
+    <h3>Question Paper Sets</h3>
+    <div class="list compact-list">
+      {% for exam_set in exam_sets %}
+      <div class="list-item plain">
+        <div>
+          <strong>Set {{ exam_set.set_code }}</strong>
+          <p>{{ exam_set.question_paper_name }}</p>
+        </div>
+        {% if exam_set.question_paper_path %}
+        <a class="ghost-link" href="/files/exam-sets/{{ exam_set.id }}/question-paper">View Paper</a>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="muted-copy">No question paper file is attached yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Attempt Status</h3>
+    {% if attempt %}
+    <p><span class="chip">{{ attempt.status|replace("_", " ")|title }}</span></p>
+    <p>Answer Sheet: {{ attempt.answer_sheet_name }}</p>
+    <p>Latest Score: {{ attempt.total_score }}/{{ attempt.max_score }}</p>
+    <a class="ghost-link wide-link" href="/attempts/{{ attempt.id }}">Open Result View</a>
+    {% else %}
+    <p class="muted-copy">No answer sheet has been uploaded for you yet. Once the admin uploads your scanned sheet, it will appear here.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

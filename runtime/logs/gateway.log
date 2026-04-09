@@ -1,0 +1,16 @@
+INFO:     Started server process [76402]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54762 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54771 - "POST /login HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54771 - "GET /dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54771 - "POST /admin/exams/1/attempts/upload HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54771 - "GET /admin/exams/1?notice=Answer+sheet+uploaded+and+ready+for+teacher+evaluation. HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54780 - "POST /login HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54780 - "GET /dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54780 - "POST /attempts/2/evaluate HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54780 - "GET /attempts/2?notice=Evaluation+completed+and+released. HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54787 - "POST /login HTTP/1.1" 303 See Other
+INFO:     127.0.0.1:54787 - "GET /dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54787 - "GET /attempts/2 HTTP/1.1" 200 OK

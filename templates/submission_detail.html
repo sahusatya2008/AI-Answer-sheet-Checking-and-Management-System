@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Submission {{ submission.id }}{% endblock %}
+{% block content %}
+<section class="dashboard-head">
+    <div>
+        <p class="eyebrow">Submission #{{ submission.id }}</p>
+        <h1>{{ question.prompt }}</h1>
+        <p class="muted">Status: {{ submission.status|title }} • Confidence: {{ "%.0f"|format(submission.confidence * 100) }}%</p>
+    </div>
+    <div class="badge">{{ submission.marks_awarded }}/{{ question.max_marks }}</div>
+</section>
+
+<section class="grid two-up">
+    <div class="panel">
+        <h2>Answer Data</h2>
+        <p><strong>Original Answer</strong></p>
+        <pre>{{ submission.answer_text or "No direct text submitted." }}</pre>
+        <p><strong>Extracted Text</strong></p>
+        <pre>{{ submission.extracted_text or "No OCR text available." }}</pre>
+        <p><strong>Feedback Summary</strong></p>
+        <pre>{{ submission.feedback_summary or "Feedback will appear here." }}</pre>
+    </div>
+    <div class="panel">
+        <h2>Explainability Log</h2>
+        <div class="stack-list">
+            {% for log in logs %}
+                <details class="log-card" {% if loop.first %}open{% endif %}>
+                    <summary>{{ log.stage }}</summary>
+                    <pre>{{ log.payload | tojson(indent=2) }}</pre>
+                </details>
+            {% else %}
+                <p class="muted">No audit logs are available for this submission.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if user.role in ["teacher", "reviewer", "admin"] and submission.requires_human_review %}
+<section class="panel">
+    <h2>Finalize Human Review</h2>
+    <form method="post" action="/submissions/{{ submission.id }}/review" class="stack-form compact">
+        <label>Override Marks<input type="number" name="override_marks" value="{{ submission.marks_awarded }}" step="0.5" required /></label>
+        <label>Reviewer Notes<textarea name="reviewer_notes" rows="5" placeholder="Explain the manual override or arbitration outcome"></textarea></label>
+        <button type="submit" class="primary-button">Complete Review</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

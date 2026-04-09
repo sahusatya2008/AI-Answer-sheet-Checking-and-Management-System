@@ -1,0 +1,33 @@
+[project]
+name = "ai-answer-sheet-checker"
+version = "0.1.0"
+description = "Microservice-based AI answer sheet checker with role-based workflows and explainable scoring."
+readme = "README.md"
+requires-python = ">=3.9,<3.11"
+dependencies = [
+    "fastapi==0.115.0",
+    "uvicorn==0.30.6",
+    "httpx==0.27.2",
+    "python-multipart==0.0.12",
+    "PyJWT==2.9.0",
+    "Jinja2==3.1.6",
+    "SQLAlchemy==2.0.45",
+]
+
+[project.optional-dependencies]
+advanced-ai = [
+    "easyocr>=1.7.1",
+    "pytesseract>=0.3.10",
+    "Pillow>=10.4.0",
+    "sentence-transformers>=3.1.1",
+    "sympy>=1.13.3",
+    "aio-pika>=9.5.0",
+    "motor>=3.6.0",
+    "psycopg2-binary>=2.9.9",
+]
+dev = [
+    "pytest==8.3.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

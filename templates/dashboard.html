@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="stats-grid">
+  {% for card in summary_cards %}
+  <a href="{{ card.href }}" class="stat-card">
+    <span class="stat-label">{{ card.label }}</span>
+    <strong class="stat-value">{{ card.value }}</strong>
+  </a>
+  {% endfor %}
+</section>
+
+{% if user.role == "admin" %}
+<section class="content-grid">
+  <div class="card">
+    <h3>Service Health</h3>
+    <div class="list compact-list">
+      {% for svc in services %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ svc.service }}</strong>
+          <p>{{ svc.details }}</p>
+        </div>
+        <span class="chip {% if svc.healthy %}success-chip{% else %}danger{% endif %}">{{ "UP" if svc.healthy else "DOWN" }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h3>Recent Activity</h3>
+    <div class="list compact-list">
+      {% for item in recent_logs %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ item.action }}</strong>
+          <p>{{ item.actor_name or "System" }} · {{ item.entity_type }} #{{ item.entity_id or "-" }}</p>
+        </div>
+        <span class="chip muted">{{ item.created_at[:19].replace("T", " ") }}</span>
+      </div>
+      {% else %}
+      <p class="muted-copy">No activity logs yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% elif user.role == "teacher" %}
+<section class="card">
+  <h3>Assigned Exams</h3>
+  <div class="list">
+    {% for exam in assigned_exams %}
+    <a href="/teacher/exams/{{ exam.id }}" class="list-item">
+      <div>
+        <strong>{{ exam.title }}</strong>
+        <p>{{ exam.subject }} · {{ exam.status }}</p>
+      </div>
+      <div class="align-right">
+        <p>{{ exam.class_count }} classes</p>
+        <p>{{ exam.attempt_count }} uploaded sheets</p>
+      </div>
+    </a>
+    {% else %}
+    <p class="muted-copy">No exams assigned yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="card">
+  <h3>Assigned Exams</h3>
+  <div class="list">
+    {% for item in student_exams %}
+    <a href="/student/exams/{{ item.exam_id }}" class="list-item">
+      <div>
+        <strong>{{ item.title }}</strong>
+        <p>{{ item.subject }} · {{ item.class_name }} {{ item.class_section }}</p>
+      </div>
+      <div class="align-right">
+        <span class="chip">{{ item.attempt_status|replace("_", " ")|title }}</span>
+      </div>
+    </a>
+    {% else %}
+    <p class="muted-copy">No exams assigned yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,214 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card wide">
+    <h3>{{ attempt.exam_title }} · {{ attempt.student_name }}</h3>
+    <p class="muted-copy">{{ attempt.exam_subject }} · {{ attempt.class_name }} {{ attempt.class_section }} · Set {{ attempt.set_code or "-" }}</p>
+    <div class="chip-row">
+      <span class="chip">{{ attempt.status|replace("_", " ")|title }}</span>
+      <span class="chip muted">Score {{ attempt.total_score }}/{{ attempt.max_score }}</span>
+      <span class="chip muted">Confidence {{ attempt.confidence }}</span>
+    </div>
+  </div>
+
+  <div class="card pdf-card">
+    <h3>Answer Sheet PDF</h3>
+    {% if attempt.answer_sheet_path %}
+    <iframe class="pdf-frame" src="/files/attempts/{{ attempt.id }}/answer-sheet"></iframe>
+    {% else %}
+    <p class="muted-copy">No answer sheet file available.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Question Paper</h3>
+    {% if attempt.question_paper_path %}
+    <iframe class="pdf-frame small-frame" src="/files/exam-sets/{{ attempt.set_id }}/question-paper"></iframe>
+    {% else %}
+    <p class="muted-copy">Question paper PDF not uploaded for this set.</p>
+    {% endif %}
+  </div>
+
+  {% if user.role in ["teacher", "admin"] %}
+  <div class="card wide">
+    <h3>Teacher Controls</h3>
+    <div class="action-row">
+      <form method="post" action="/attempts/{{ attempt.id }}/evaluate">
+        <input type="hidden" name="action" value="save" />
+        <button type="submit">Save Evaluation</button>
+      </form>
+      <form method="post" action="/attempts/{{ attempt.id }}/evaluate">
+        <input type="hidden" name="action" value="release" />
+        <button type="submit">Save And Release</button>
+      </form>
+      {% if attempt.report_json %}
+      <form method="post" action="/attempts/{{ attempt.id }}/release">
+        <button type="submit" class="secondary-button">Release Existing Result</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card wide">
+    <h3>Answer Sheet Intelligence</h3>
+    <p><strong>Uploaded by admin:</strong> {{ attempt.uploaded_by_admin_name or "-" }}</p>
+    <p><strong>Evaluated by:</strong> {{ attempt.evaluated_by_teacher_name or "-" }}</p>
+    <p><strong>Exam rules:</strong> {{ attempt.exam_rules_text or "No extra rules provided." }}</p>
+    {% if attempt.report_json and attempt.report_json.summary %}
+    <div class="analysis-summary-grid">
+      <div class="analysis-summary-card">
+        <h4>Overall Summary</h4>
+        <p>{{ attempt.report_json.summary.overall_summary }}</p>
+      </div>
+      <div class="analysis-summary-card">
+        <h4>Reading Quality</h4>
+        <p>{{ attempt.report_json.summary.ocr_summary }}</p>
+      </div>
+      <div class="analysis-summary-card">
+        <h4>Key Strengths</h4>
+        <ul class="plain-list">
+          {% for item in attempt.report_json.summary.key_strengths %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="analysis-summary-card">
+        <h4>Main Gaps</h4>
+        <ul class="plain-list">
+          {% for item in attempt.report_json.summary.key_gaps %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+    {% if attempt.extracted_text %}
+    <pre class="pre-wrap">{{ attempt.extracted_text }}</pre>
+    {% else %}
+    <p class="muted-copy">No extracted text has been saved yet.</p>
+    {% endif %}
+  </div>
+
+  {% if show_report and attempt.report_json %}
+  <div class="card wide">
+    <h3>Detailed AI Report</h3>
+    <div class="question-report-grid">
+      {% for item in attempt.report_json.question_reports %}
+      <article class="question-card">
+        <header class="question-card-header">
+          <div>
+            <strong>{{ item.question_number }}</strong>
+            <p>{{ item.prompt }}</p>
+          </div>
+          <div class="align-right">
+            <p>{{ item.evaluation.score }}/{{ item.max_marks }}</p>
+            <span class="chip {% if item.evaluation.needs_human_review %}danger{% endif %}">{{ "Needs Review" if item.evaluation.needs_human_review else "Checked" }}</span>
+          </div>
+        </header>
+        <p><strong>Student Answer:</strong></p>
+        <pre class="pre-wrap">{{ item.student_answer or "No readable answer detected." }}</pre>
+        <div class="analysis-summary-card">
+          <h4>AI Understanding</h4>
+          <p>{{ item.analysis.teacher_summary }}</p>
+          <p><strong>Reading:</strong> {{ item.analysis.reading_summary }}</p>
+          <p><strong>Question Style:</strong> {{ item.analysis.question_intent|title }}</p>
+          <p><strong>Question Relevance:</strong> {{ item.analysis.question_relevance }}</p>
+          <p><strong>Intent Match:</strong> {{ item.analysis.intent_alignment }}</p>
+        </div>
+        <div class="analysis-columns">
+          <div class="analysis-summary-card">
+            <h4>Where Marks Were Awarded</h4>
+            <ul class="plain-list">
+              {% for point in item.analysis.awarded_mark_reasons %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="analysis-summary-card">
+            <h4>Where Marks Were Deducted</h4>
+            <ul class="plain-list">
+              {% for point in item.analysis.deduction_reasons %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="analysis-columns">
+          <div class="analysis-summary-card">
+            <h4>What More Can Be Written</h4>
+            <ul class="plain-list">
+              {% for point in item.analysis.what_more_can_be_written %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="analysis-summary-card">
+            <h4>Ideal Answer Direction</h4>
+            <ul class="plain-list">
+              {% for point in item.analysis.ideal_answer_points %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% if item.analysis.checking_notes %}
+        <div class="analysis-summary-card">
+          <h4>Checker Notes</h4>
+          <p>{{ item.analysis.checking_notes }}</p>
+        </div>
+        {% endif %}
+        <div class="analysis-columns">
+          <div class="analysis-summary-card">
+            <h4>Positive Signals</h4>
+            <ul class="plain-list">
+              {% for point in item.analysis.positive_signals %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="analysis-summary-card">
+            <h4>Mistakes Found</h4>
+            <ul class="plain-list">
+              {% for point in item.analysis.mistakes_found %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="analysis-columns">
+          <div class="analysis-summary-card">
+            <h4>Score Breakdown</h4>
+            <p><strong>Correctness:</strong> {{ item.evaluation.breakdown.correctness }}</p>
+            <p><strong>Completeness:</strong> {{ item.evaluation.breakdown.completeness }}</p>
+            <p><strong>Clarity:</strong> {{ item.evaluation.breakdown.clarity }}</p>
+            <p><strong>Structure:</strong> {{ item.evaluation.breakdown.logical_structure }}</p>
+            {% if item.evaluation.breakdown.step_breakdown %}
+            <h5>Step Marks</h5>
+            <ul class="plain-list">
+              {% for step in item.evaluation.breakdown.step_breakdown %}
+              <li>Step {{ step.step }} · {{ step.type }} · {{ step.awarded }} marks</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+          <div class="analysis-summary-card">
+            <h4>Confidence and Risk</h4>
+            <p><strong>Confidence:</strong> {{ item.evaluation.confidence }}</p>
+            <p><strong>Needs Human Review:</strong> {{ "Yes" if item.evaluation.needs_human_review else "No" }}</p>
+            <p><strong>Plagiarism Risk:</strong> {{ item.plagiarism.risk_level|title }}</p>
+            <p><strong>Peer Similarity Max:</strong> {{ item.plagiarism.peer_similarity_max }}</p>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% elif user.role == "student" %}
+  <div class="card wide">
+    <h3>Result Visibility</h3>
+    <p class="muted-copy">The full AI report becomes visible to the student after the teacher releases the marks.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

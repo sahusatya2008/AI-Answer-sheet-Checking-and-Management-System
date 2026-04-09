@@ -1,0 +1,223 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card">
+    <h3>Exam Details</h3>
+    <form method="post" action="/admin/exams/{{ detail.exam.id }}/update" class="form-grid">
+      <label>Title<input type="text" name="title" value="{{ detail.exam.title }}" required /></label>
+      <label>Subject<input type="text" name="subject" value="{{ detail.exam.subject }}" required /></label>
+      <label>Primary Teacher
+        <select name="primary_teacher_id" required>
+          {% for teacher in teachers %}
+          <option value="{{ teacher.id }}" {% if detail.exam.teacher_id == teacher.id %}selected{% endif %}>{{ teacher.name }}{% if teacher.subject %} · {{ teacher.subject }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Strictness
+        <select name="strictness">
+          <option value="balanced" {% if detail.exam.strictness == "balanced" %}selected{% endif %}>Balanced</option>
+          <option value="strict" {% if detail.exam.strictness == "strict" %}selected{% endif %}>Strict</option>
+          <option value="lenient" {% if detail.exam.strictness == "lenient" %}selected{% endif %}>Lenient</option>
+        </select>
+      </label>
+      <label>Status
+        <select name="status_value">
+          <option value="draft" {% if detail.exam.status == "draft" %}selected{% endif %}>Draft</option>
+          <option value="published" {% if detail.exam.status == "published" %}selected{% endif %}>Published</option>
+        </select>
+      </label>
+      <label>Description<textarea name="description" rows="4">{{ detail.exam.description }}</textarea></label>
+      <label>Checking Rules<textarea name="rules_text" rows="5">{{ detail.exam.rules_text }}</textarea></label>
+      <button type="submit">Save Exam</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Assign Teacher</h3>
+    <form method="post" action="/admin/exams/{{ detail.exam.id }}/teachers/add" class="form-grid">
+      <label>Teacher
+        <select name="teacher_id">
+          {% for teacher in available_teachers %}
+          <option value="{{ teacher.id }}">{{ teacher.name }}{% if teacher.subject %} · {{ teacher.subject }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" {% if not available_teachers %}disabled{% endif %}>Add Teacher</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Assign Class</h3>
+    <form method="post" action="/admin/exams/{{ detail.exam.id }}/classes/add" class="form-grid">
+      <label>Class
+        <select name="class_id">
+          {% for classroom in available_classes %}
+          <option value="{{ classroom.id }}">{{ classroom.name }} {{ classroom.section }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" {% if not available_classes %}disabled{% endif %}>Add Class</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Upload Question Paper Set</h3>
+    <form method="post" action="/admin/exams/{{ detail.exam.id }}/sets/add" enctype="multipart/form-data" class="form-grid">
+      <label>Set Code<input type="text" name="set_code" placeholder="A" required /></label>
+      <label>Question Paper PDF<input type="file" name="question_paper" accept=".pdf,.txt" required /></label>
+      <button type="submit">Upload Set</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>Assigned Teachers</h3>
+    <div class="list compact-list">
+      {% for teacher in detail.teachers %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ teacher.name }}</strong>
+          <p>{{ teacher.email }}{% if teacher.subject %} · {{ teacher.subject }}{% endif %}</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted-copy">No teachers assigned yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card wide">
+    <h3>Assigned Classes</h3>
+    <div class="list compact-list">
+      {% for classroom in detail.classes %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ classroom.name }} {{ classroom.section }}</strong>
+          <p>{{ classroom.student_count }} students</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted-copy">No classes assigned yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card wide">
+    <h3>Question Paper Sets</h3>
+    <div class="list compact-list">
+      {% for exam_set in detail.sets %}
+      <div class="list-item plain">
+        <div>
+          <strong>Set {{ exam_set.set_code }}</strong>
+          <p>{{ exam_set.question_paper_name }}</p>
+        </div>
+        {% if exam_set.question_paper_path %}
+        <a class="ghost-link" href="/files/exam-sets/{{ exam_set.id }}/question-paper">View PDF</a>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="muted-copy">No question paper sets uploaded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card wide">
+    <h3>Add Question</h3>
+    <form method="post" action="/admin/exams/{{ detail.exam.id }}/questions/add" class="form-grid">
+      <label>Question Number<input type="text" name="question_number" placeholder="Q1" required /></label>
+      <label>Answer Type
+        <select name="answer_type">
+          <option value="subjective">Subjective</option>
+          <option value="numerical">Numerical</option>
+        </select>
+      </label>
+      <label>Max Marks<input type="number" name="max_marks" step="0.5" required /></label>
+      <label>Prompt<textarea name="prompt" rows="4" required></textarea></label>
+      <label>Model Answer<textarea name="model_answer" rows="5" required></textarea></label>
+      <label>Question Checking Notes<textarea name="checking_notes" rows="4" placeholder="Per-question marking notes and rules."></textarea></label>
+      <button type="submit">Add Question</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>Questions</h3>
+    <div class="list compact-list">
+      {% for question in detail.questions %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ question.question_number or ("Q" ~ loop.index) }} · {{ question.max_marks }} marks</strong>
+          <p>{{ question.prompt }}</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="muted-copy">No questions added yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card wide">
+    <h3>Upload Student Answer Sheet</h3>
+    <form method="post" action="/admin/exams/{{ detail.exam.id }}/attempts/upload" enctype="multipart/form-data" class="form-grid">
+      <label>Class
+        <select name="class_id">
+          {% for classroom in detail.classes %}
+          <option value="{{ classroom.id }}">{{ classroom.name }} {{ classroom.section }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Student
+        <select name="student_id">
+          {% for student in selected_students %}
+          <option value="{{ student.id }}">{{ student.name }}{% if student.roll_number %} · {{ student.roll_number }}{% endif %}{% if student.class_label %} · {{ student.class_label }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Set
+        <select name="set_id">
+          {% for exam_set in detail.sets %}
+          <option value="{{ exam_set.id }}">Set {{ exam_set.set_code }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Scanned Answer Sheet PDF<input type="file" name="answer_sheet" accept=".pdf,.txt" required /></label>
+      <label>Optional OCR Text Hint<textarea name="answer_text_hint" rows="5" placeholder="Paste extracted text here to help the evaluator when the PDF is image-only."></textarea></label>
+      <button type="submit" {% if not detail.classes or not detail.sets %}disabled{% endif %}>Upload Answer Sheet</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>Exam Roster and Uploaded Sheets</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Student</th>
+            <th>Roll Number</th>
+            <th>Status</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in detail.roster %}
+          <tr>
+            <td>{{ item.class_name }} {{ item.class_section }}</td>
+            <td>{{ item.student_name }}</td>
+            <td>{{ item.roll_number or "-" }}</td>
+            <td><span class="chip">{{ item.attempt_status|replace("_", " ")|title }}</span></td>
+            <td>
+              {% if item.latest_attempt_id %}
+              <a class="ghost-link" href="/attempts/{{ item.latest_attempt_id }}">View Sheet</a>
+              {% else %}
+              <span class="muted-copy">Awaiting upload</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted-copy">No roster data available yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

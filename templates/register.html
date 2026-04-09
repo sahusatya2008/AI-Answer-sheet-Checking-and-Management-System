@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="panel auth-panel">
+        <p class="eyebrow">Start a new workspace role</p>
+        <h1>Register</h1>
+        <p class="muted">Self-registration is enabled for teachers and students.</p>
+        {% if error %}
+            <div class="alert">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="/register" class="stack-form">
+            <label>Full Name<input type="text" name="full_name" placeholder="Maya Patel" required /></label>
+            <label>Email<input type="email" name="email" placeholder="you@example.com" required /></label>
+            <label>Password<input type="password" name="password" placeholder="At least 8 characters" required /></label>
+            <label>Role
+                <select name="role" required>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+            </label>
+            <button type="submit" class="primary-button">Create Account</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

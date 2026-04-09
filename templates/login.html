@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="panel auth-panel">
+        <p class="eyebrow">Role-based access</p>
+        <h1>Login</h1>
+        <p class="muted">Students, teachers, reviewers, and admins each get a tailored workflow.</p>
+        {% if error %}
+            <div class="alert">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="/login" class="stack-form">
+            <label>Email<input type="email" name="email" placeholder="teacher@aichecker.local" required /></label>
+            <label>Password<input type="password" name="password" placeholder="Enter password" required /></label>
+            <button type="submit" class="primary-button">Sign In</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

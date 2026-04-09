@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card">
+    <h3>Create Exam</h3>
+    <form method="post" action="/admin/exams/create" class="form-grid">
+      <label>Title<input type="text" name="title" required /></label>
+      <label>Subject<input type="text" name="subject" required /></label>
+      <label>Primary Teacher
+        <select name="primary_teacher_id" required>
+          {% for teacher in teachers %}
+          <option value="{{ teacher.id }}">{{ teacher.name }}{% if teacher.subject %} · {{ teacher.subject }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Strictness
+        <select name="strictness">
+          <option value="balanced">Balanced</option>
+          <option value="strict">Strict</option>
+          <option value="lenient">Lenient</option>
+        </select>
+      </label>
+      <label>Status
+        <select name="status_value">
+          <option value="draft">Draft</option>
+          <option value="published">Published</option>
+        </select>
+      </label>
+      <label>Description<textarea name="description" rows="4"></textarea></label>
+      <label>Checking Rules<textarea name="rules_text" rows="5" placeholder="Write paper-checking rules for the AI evaluator."></textarea></label>
+      <button type="submit">Create Exam</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>Exam Directory</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Exam</th>
+            <th>Subject</th>
+            <th>Teachers</th>
+            <th>Classes</th>
+            <th>Sheets</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exam in exams_list %}
+          <tr>
+            <td>{{ exam.title }}</td>
+            <td>{{ exam.subject }}</td>
+            <td>{{ exam.teacher_count }}</td>
+            <td>{{ exam.class_count }}</td>
+            <td>{{ exam.attempt_count }}</td>
+            <td><a class="ghost-link" href="/admin/exams/{{ exam.id }}">Manage</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="muted-copy">No exams created yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="content-grid">
+  <div class="card">
+    <h3>Class Profile</h3>
+    <form method="post" action="/admin/classes/{{ detail.classroom.id }}/update" class="form-grid">
+      <label>Name<input type="text" name="name" value="{{ detail.classroom.name }}" required /></label>
+      <label>Section<input type="text" name="section" value="{{ detail.classroom.section }}" /></label>
+      <label>Homeroom Teacher
+        <select name="homeroom_teacher_id">
+          <option value="">None</option>
+          {% for teacher in teachers %}
+          <option value="{{ teacher.id }}" {% if detail.classroom.homeroom_teacher_id == teacher.id %}selected{% endif %}>{{ teacher.name }}{% if teacher.subject %} · {{ teacher.subject }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Description<textarea name="description" rows="4">{{ detail.classroom.description }}</textarea></label>
+      <button type="submit">Save Class</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Add Student</h3>
+    <form method="post" action="/admin/classes/{{ detail.classroom.id }}/students/add" class="form-grid">
+      <label>Student
+        <select name="student_id">
+          {% for student in available_students %}
+          <option value="{{ student.id }}">{{ student.name }}{% if student.roll_number %} · {{ student.roll_number }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" {% if not available_students %}disabled{% endif %}>Add Student</button>
+    </form>
+  </div>
+
+  <div class="card wide">
+    <h3>Students In Class</h3>
+    <div class="list">
+      {% for student in detail.students %}
+      <div class="list-item plain">
+        <div>
+          <strong>{{ student.name }}</strong>
+          <p>{{ student.email }}{% if student.roll_number %} · {{ student.roll_number }}{% endif %}</p>
+        </div>
+        <form method="post" action="/admin/classes/{{ detail.classroom.id }}/students/{{ student.id }}/remove">
+          <button type="submit" class="secondary-button">Remove</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="muted-copy">No students enrolled yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card wide">
+    <h3>Assigned Exams</h3>
+    <div class="list">
+      {% for exam in detail.exams %}
+      <a href="/admin/exams/{{ exam.id }}" class="list-item">
+        <div>
+          <strong>{{ exam.title }}</strong>
+          <p>{{ exam.subject }} · {{ exam.status }}</p>
+        </div>
+      </a>
+      {% else %}
+      <p class="muted-copy">No exams assigned to this class yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

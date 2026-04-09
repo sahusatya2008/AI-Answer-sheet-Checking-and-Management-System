@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block public_content %}
+<section class="login-grid">
+  <div class="card hero-card">
+    <p class="eyebrow">School AI evaluation platform</p>
+    <h2>Admin-managed login for students, teachers, and administrators.</h2>
+    <p class="muted-copy">The admin controls exams, question papers, answer-sheet uploads, class allocations, teacher allocations, detailed AI evaluation, and marks release. Teachers evaluate assigned answer sheets. Students only see their assigned exams and released reports.</p>
+    <div class="demo-grid">
+      {% for account in demo_accounts %}
+      <div class="demo-tile">
+        <strong>{{ account.role }}</strong>
+        <span>{{ account.email }}</span>
+        <code>{{ account.password }}</code>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card auth-card">
+    <h3>Login</h3>
+    <form method="post" action="/login" class="form-grid">
+      <label>Email<input type="email" name="email" required /></label>
+      <label>Password<input type="password" name="password" required /></label>
+      <button type="submit">Sign In</button>
+    </form>
+    <p class="muted-copy small-copy">Teacher and student self-registration is disabled by design. The admin creates and manages all accounts.</p>
+  </div>
+</section>
+{% endblock %}
+
